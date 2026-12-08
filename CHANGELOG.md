@@ -1,5 +1,11 @@
 # Change Log
 
+## 11.0.8 (2026-12-08)
+
+### Other
+
+- CI and docs only: pin the shared release workflow that reads gestion-aio's apps.pub [#3](https://github.com/APS-Conecta/eurooffice/pull/3), show the Spanish fork landing at .github/README.md [#7](https://github.com/APS-Conecta/eurooffice/pull/7), lint every tracked PHP file [#8](https://github.com/APS-Conecta/eurooffice/pull/8), point the release comment to the shared workflow's header [#9](https://github.com/APS-Conecta/eurooffice/pull/9)
+
 ## 11.0.6
 
 ### Fixed
