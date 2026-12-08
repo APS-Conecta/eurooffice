@@ -85,7 +85,7 @@ Después, indicar la dirección del servidor de documentos en las configuracione
 
 Una versión es una etiqueta `v` más la versión de `appinfo/info.xml`; `.github/workflows/release.yml` llama al flujo compartido de la organización, que la compila, la empaqueta, la firma y la publica.
 
-1. Fijar la versión nueva en `appinfo/info.xml`, solo con números separados por puntos y un parche por encima de la etiqueta más reciente del original incorporada al fork (aquí, 11.0.8):
+1. Fijar la versión nueva en `appinfo/info.xml`, solo con números separados por puntos y un parche por encima de la etiqueta más reciente del original incorporada al fork (tras incorporar la etiqueta v11.0.7 del original, 11.0.8):
 
    ```bash
    sed -i 's|<version>11.0.7</version>|<version>11.0.8</version>|' appinfo/info.xml
