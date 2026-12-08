@@ -85,10 +85,10 @@ Después, indicar la dirección del servidor de documentos en las configuracione
 
 Una versión es una etiqueta `v` más la versión de `appinfo/info.xml`; `.github/workflows/release.yml` llama al flujo compartido de la organización, que la compila, la empaqueta, la firma y la publica.
 
-1. Fijar la versión nueva en `appinfo/info.xml`, solo con números separados por puntos y un parche por encima de la etiqueta más reciente del original incorporada al fork (tras incorporar la etiqueta v11.0.7 del original, 11.0.8):
+1. Fijar la versión nueva en `appinfo/info.xml`, solo con números separados por puntos y un parche por encima de la mayor entre la etiqueta más reciente del original incorporada al fork y la última etiqueta `v*` del fork (tras la v11.0.8 del fork, incorporar la etiqueta v11.0.7 del original da 11.0.9):
 
    ```bash
-   sed -i 's|<version>11.0.7</version>|<version>11.0.8</version>|' appinfo/info.xml
+   sed -i 's|<version>11.0.8</version>|<version>11.0.9</version>|' appinfo/info.xml
    ```
 
 2. Fusionar el pull request de la versión en `main`.
@@ -97,8 +97,8 @@ Una versión es una etiqueta `v` más la versión de `appinfo/info.xml`; `.githu
    ```bash
    git switch main
    git pull
-   git tag -a v11.0.8 -m v11.0.8
-   git push origin v11.0.8
+   git tag -a v11.0.9 -m v11.0.9
+   git push origin v11.0.9
    ```
 
 4. Aprobar la ejecución como revisor obligatorio del entorno `release`: el flujo comprueba que la etiqueta coincida con `appinfo/info.xml`, firma `SHA256SUMS` con la clave de aplicaciones, la comprueba contra `apps.pub` de la suite y publica `eurooffice.tar.gz`, `info.xml`, `SHA256SUMS` y `SHA256SUMS.minisig`.

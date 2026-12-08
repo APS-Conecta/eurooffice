@@ -17,9 +17,10 @@
 # vendor/ itself never ships, .nextcloudignore drops it, exactly like upstream's artifact.
 #
 # Fork versions stay monotonic and plain (the shared packer refuses anything but dotted
-# numbers): each fork release sits one patch above upstream's newest tag at rebase time,
-# so no app-store version is ever "newer" than what an establishment runs. This tag,
-# v11.0.7, is upstream 11.0.6 plus the fork's two branding commits.
+# numbers): each fork release sits one patch above the higher of upstream's newest tag the
+# fork incorporates and the fork's last v* tag, so no app-store version is ever "newer"
+# than what an establishment runs: incorporating upstream v11.0.7 after the fork's v11.0.8
+# gives 11.0.9.
 #
 # What lands in the tarball is governed by .nextcloudignore at the repo root.
 name: Release
