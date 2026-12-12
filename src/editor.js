@@ -146,15 +146,6 @@ import axios from '@nextcloud/axios'
 							if (config.editorConfig.tenant) {
 								OCA.Eurooffice.docEditor.showMessage(t(OCA.Eurooffice.AppName, 'You are using public demo Nextcloud Office server. Please do not store private sensitive data.'))
 							}
-							// Tell the editor whether the NC Assistant app is enabled.
-							// The EditorController publishes this via initial state under
-							// the 'eurooffice' namespace so it works on every editor layout
-							// (including the inframe 'base' layout that doesn't run the
-							// Assistant app's own initial-state bootstrap).
-							const assistantAvailable = !!OCP?.InitialState?.loadState?.('eurooffice', 'assistant-enabled', false)
-							if (typeof OCA.Eurooffice.docEditor.setAssistantAvailable === 'function') {
-								OCA.Eurooffice.docEditor.setAssistantAvailable(assistantAvailable)
-							}
 						}
 
 						if ((OCA.Eurooffice.inframe && !OCA.Eurooffice.shareToken)
@@ -395,15 +386,9 @@ import axios from '@nextcloud/axios'
 			})
 	}
 
-	OCA.Eurooffice.onRequestSmartPicker = function(event) {
-		// The web-apps Gateway delivers the user's current selection via
-		// event.data.selectedText so the NC Assistant can seed its input
-		// with the text the user wants to operate on.
-		const selectedText = event?.data?.selectedText ?? event?.selectedText ?? ''
-		const source = event?.data?.source ?? event?.source ?? 'smartpicker'
+	OCA.Eurooffice.onRequestSmartPicker = function() {
 		window.parent.postMessage({
 			method: 'editorRequestSmartPicker',
-			param: { selectedText, source },
 		}, '*')
 	}
 
