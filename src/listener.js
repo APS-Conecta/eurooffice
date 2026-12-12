@@ -89,54 +89,25 @@ import { getLinkWithPicker } from '@nextcloud/vue/components/NcRichText'
 		}
 	}
 
-	// Open the NC Assistant text-processing form seeded with the editor
-	// selection. We deliberately do NOT add an "Insert into editor" action
-	// button: writing the AI result back into the document strips formatting
-	// and produces low-quality replacements (markup is lost on plain-text
-	// paste). Until that round-trip preserves at least basic styling, the
-	// feature is intentionally read-only — the user copies the result from
-	// the modal manually. The modal's built-in close button dismisses it.
-	OCA.Eurooffice.onSmartPickerRequest = async function(selectedText, source) {
+	// Toolbar button: open the Smart Picker provider selection modal
+	OCA.Eurooffice.onSmartPickerRequest = async function() {
 		if (this.showSmartPicker) {
 			return
 		}
 		this.showSmartPicker = true
 
-		if (source === 'contextmenu') {
-			const openAssistantForm = window.OCA?.Assistant?.openAssistantForm
-			if (typeof openAssistantForm !== 'function') {
-				console.debug('NC Assistant app is not loaded; smart picker is unavailable')
-				this.showSmartPicker = false
-				return
+		if (typeof getLinkWithPicker !== 'function') {
+			console.error('getLinkWithPicker is not available. Make sure @nextcloud/vue supports the Smart Picker.')
+			this.showSmartPicker = false
+			return
+		}
+		try {
+			const linkUrl = await getLinkWithPicker('eurooffice', false)
+			if (linkUrl) {
+				OCA.Eurooffice.onInsertLink(linkUrl)
 			}
-			try {
-				const seedInputs = selectedText
-					? { prompt: selectedText, input: selectedText, text: selectedText }
-					: {}
-				await openAssistantForm({
-					appId: OCA.Eurooffice.AppName,
-					taskType: 'core:text2text',
-					inputs: seedInputs,
-					closeOnResult: false,
-				})
-			} catch (e) {
-				// Smart Picker cancelled or failed
-			}
-		} else {
-			// Toolbar button: open the Smart Picker provider selection modal
-			if (typeof getLinkWithPicker !== 'function') {
-				console.error('getLinkWithPicker is not available. Make sure @nextcloud/vue supports the Smart Picker.')
-				this.showSmartPicker = false
-				return
-			}
-			try {
-				const linkUrl = await getLinkWithPicker('eurooffice', false)
-				if (linkUrl) {
-					OCA.Eurooffice.onInsertLink(linkUrl)
-				}
-			} catch (err) {
-				console.debug('Smart Picker cancelled or failed:', err)
-			}
+		} catch (err) {
+			console.debug('Smart Picker cancelled or failed:', err)
 		}
 		this.showSmartPicker = false
 	}
@@ -269,7 +240,7 @@ import { getLinkWithPicker } from '@nextcloud/vue/components/NcRichText'
 			OCA.Eurooffice.onRequestInsertImage(event.data.param)
 			break
 		case 'editorRequestSmartPicker':
-			OCA.Eurooffice.onSmartPickerRequest(event.data.param?.selectedText, event.data.param?.source)
+			OCA.Eurooffice.onSmartPickerRequest()
 			break
 		case 'editorRequestMailMergeRecipients':
 			OCA.Eurooffice.onRequestMailMergeRecipients(event.data.param)
