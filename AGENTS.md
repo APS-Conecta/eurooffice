@@ -22,3 +22,7 @@ These shared rules are written once in APS-Conecta/.github. The rules of this re
 <!-- aps-agent-rules: end -->
 
 ## This repo
+
+- Fork of [Euro-Office/eurooffice-nextcloud](https://github.com/Euro-Office/eurooffice-nextcloud): the root `README.md` stays upstream's, untouched, and the APS landing page is `.github/README.md`.
+- A PR that changes what the app does relative to upstream adds a «Respecto del original» line for it to the landing's «Qué hace».
+- Gate before opening a PR: every job that `.github/workflows/` runs on a pull request; its steps are the commands.
