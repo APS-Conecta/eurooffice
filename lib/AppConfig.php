@@ -420,12 +420,7 @@ class AppConfig {
         if (empty($url)) {
             $url = $this->getSystemValue($this->_documentserver);
         }
-        if ($url !== null && $url !== "/") {
-            $url = rtrim($url, "/");
-            if ($url !== '') {
-                $url .= "/";
-            }
-        }
+        $url = $this->normalizeDocumentServerUrl($url);
         return (string)$url;
     }
 
@@ -464,10 +459,32 @@ class AppConfig {
         if (empty($url)) {
             $url = $this->getSystemValue($this->_documentserverInternal);
         }
+        $url = $this->normalizeDocumentServerUrl($url);
         if (!$origin && empty($url)) {
             $url = $this->getDocumentServerUrl();
         }
         return (string)$url;
+    }
+
+    /**
+     * DocumentServer endpoints (healthcheck, converter, coauthoring command
+     * service) are concatenated onto the base URL without a separator, so a
+     * resolved base ends with exactly one trailing slash. A path-only "/"
+     * value is a sentinel (replaceDocumentServerUrlToInternal() resolves such
+     * values against the request host) and is left as is.
+     *
+     * @param string|null $url - document service address
+     *
+     * @return string|null
+     */
+    private function normalizeDocumentServerUrl(?string $url): ?string {
+        if ($url !== null && $url !== "/") {
+            $url = rtrim($url, "/");
+            if ($url !== '') {
+                $url .= "/";
+            }
+        }
+        return $url;
     }
 
     /**
