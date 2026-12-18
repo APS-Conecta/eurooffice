@@ -14,6 +14,7 @@ Fork propio del conector de Euro-Office para Nextcloud: edición en línea de do
 - Comprueba la conexión con ese servidor con `occ eurooffice:documentserver --check`; una tarea en segundo plano repite la comprobación y avisa a los miembros del grupo `admin` cuando el servidor deja de responder.
 - Respecto del original, la aplicación y su sección de las configuraciones de administración se llaman «Euro-Office» en lugar de «Nextcloud Office».
 - Respecto del original, se publica como versión firmada en las versiones de este repositorio, verificable con la clave pública de aplicaciones de la suite (`apps.pub`), y no en la tienda de aplicaciones de Nextcloud.
+- Respecto del original, la dirección interna del servidor de documentos (DocumentServer) se normaliza para terminar en exactamente una barra final, de modo que las direcciones con o sin ella funcionan igual.
 
 ## Estructura
 
