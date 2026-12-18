@@ -51,6 +51,8 @@ jobs:
 
   phpunit:
     runs-on: ubuntu-latest
+    # A matrix row measures 24-33 s end to end; 5 min leaves margin for slow runners.
+    timeout-minutes: 5
     needs: matrix
     name: Unit tests (server ${{ matrix.server-branch }})
 
