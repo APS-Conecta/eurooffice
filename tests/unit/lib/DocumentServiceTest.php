@@ -19,6 +19,9 @@ use OCA\Eurooffice\AppConfig;
 use OCA\Eurooffice\Crypt;
 use OCA\Eurooffice\DocumentService;
 use OCP\Http\Client\LocalServerException;
+use OCP\IAppConfig;
+use OCP\ICacheFactory;
+use OCP\IConfig;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -29,6 +32,9 @@ use ReflectionMethod;
 
 #[CoversClass(DocumentService::class)]
 class DocumentServiceTest extends TestCase {
+
+    /** @var list<string> the URLs the mocked request() received */
+    private array $requestedUrls = [];
 
     private static function convertRequest(): Request {
         return new Request("POST", "https://documentserver.example/converter");
@@ -209,5 +215,134 @@ class DocumentServiceTest extends TestCase {
 
         $this->assertSame(true, $response["endConvert"]);
         $this->assertSame("https://documentserver.example/converted.pdf", $response["fileUrl"]);
+    }
+
+    /**
+     * DocumentServer endpoints are concatenated onto the internal base URL
+     * with no separator, so the base must resolve to a URL ending in exactly
+     * one trailing slash, wherever the value was stored: in the app config,
+     * in the system config, or (an empty internal value) in the public
+     * DocumentServerUrl the getter falls back to.
+     *
+     * @return array<string, array{string, string, ?array, string}>
+     */
+    public static function documentServerInternalUrlProvider(): array {
+        $urlWithoutSlash = "https://documentserver.example/eurooffice";
+        $urlWithSlash = $urlWithoutSlash . "/";
+
+        return [
+            "stored value without trailing slash" => [$urlWithoutSlash, "", null, $urlWithSlash],
+            "stored value with trailing slash" => [$urlWithSlash, "", null, $urlWithSlash],
+            "system config value without trailing slash" => ["", "", ["DocumentServerInternalUrl" => $urlWithoutSlash], $urlWithSlash],
+            "system config value with trailing slash" => ["", "", ["DocumentServerInternalUrl" => $urlWithSlash], $urlWithSlash],
+            "public DocumentServerUrl fallback without trailing slash" => ["", $urlWithoutSlash, null, $urlWithSlash],
+        ];
+    }
+
+    /**
+     * A DocumentService wired to a real AppConfig whose stored and system
+     * values come from the provider row, with request() replaced so the
+     * URL each endpoint builds can be asserted.
+     */
+    private function serviceForInternalUrl(string $storedInternal, string $storedPublic, ?array $systemConfig, string $requestBody): DocumentService {
+        $storedValues = [
+            "DocumentServerInternalUrl" => $storedInternal,
+            "DocumentServerUrl" => $storedPublic,
+        ];
+
+        $appConfig = $this->createStub(IAppConfig::class);
+        $appConfig->method("getValueString")->willReturnCallback(
+            static function (string $app, string $key, string $default = "") use ($storedValues): string {
+                return $storedValues[$key] ?? $default;
+            }
+        );
+
+        $config = $this->createStub(IConfig::class);
+        $config->method("getSystemValue")->willReturnCallback(
+            static function (string $key) use ($systemConfig): mixed {
+                return $key === "eurooffice" ? $systemConfig : null;
+            }
+        );
+
+        $service = $this->getMockBuilder(DocumentService::class)
+            ->setConstructorArgs([
+                $this->createStub(IL10N::class),
+                new AppConfig(
+                    "eurooffice",
+                    $appConfig,
+                    $config,
+                    $this->createStub(LoggerInterface::class),
+                    $this->createStub(ICacheFactory::class),
+                ),
+                $this->createStub(IURLGenerator::class),
+                $this->createStub(Crypt::class),
+                $this->createStub(LoggerInterface::class),
+            ])
+            ->onlyMethods(["request"])
+            ->getMock();
+
+        $this->requestedUrls = [];
+        $service->method("request")->willReturnCallback(
+            function (string $url) use ($requestBody): string {
+                $this->requestedUrls[] = $url;
+                return $requestBody;
+            }
+        );
+
+        return $service;
+    }
+
+    /**
+     * The healthcheck request must go to <base>/healthcheck.
+     */
+    #[DataProvider("documentServerInternalUrlProvider")]
+    public function testHealthcheckRequestBuildsUrlAgainstSlashedBase(string $storedInternal, string $storedPublic, ?array $systemConfig, string $expectedBase): void {
+        $service = $this->serviceForInternalUrl($storedInternal, $storedPublic, $systemConfig, "true");
+
+        $this->assertTrue($service->healthcheckRequest());
+        $this->assertSame([$expectedBase . "healthcheck"], $this->requestedUrls);
+    }
+
+    /**
+     * The converter request must go to <base>/converter, not
+     * <base-without-slash>converter.
+     */
+    #[DataProvider("documentServerInternalUrlProvider")]
+    public function testConvertRequestBuildsUrlAgainstSlashedBase(string $storedInternal, string $storedPublic, ?array $systemConfig, string $expectedBase): void {
+        $service = $this->serviceForInternalUrl(
+            $storedInternal,
+            $storedPublic,
+            $systemConfig,
+            (string)json_encode(["endConvert" => true, "fileUrl" => "https://documentserver.example/converted.pdf"])
+        );
+
+        $response = $service->sendRequestToConvertService(
+            "https://nextcloud.example/document.docx",
+            "docx",
+            "pdf",
+            "revision"
+        );
+
+        $this->assertTrue($response["endConvert"]);
+        $this->assertSame([$expectedBase . "converter?shardKey=revision"], $this->requestedUrls);
+    }
+
+    /**
+     * The command-service request must go to
+     * <base>/coauthoring/CommandService.ashx.
+     */
+    #[DataProvider("documentServerInternalUrlProvider")]
+    public function testCommandRequestBuildsUrlAgainstSlashedBase(string $storedInternal, string $storedPublic, ?array $systemConfig, string $expectedBase): void {
+        $service = $this->serviceForInternalUrl(
+            $storedInternal,
+            $storedPublic,
+            $systemConfig,
+            (string)json_encode(["error" => 0])
+        );
+
+        $response = $service->commandRequest("info");
+
+        $this->assertSame(0, $response["error"]);
+        $this->assertSame([$expectedBase . "coauthoring/CommandService.ashx"], $this->requestedUrls);
     }
 }
