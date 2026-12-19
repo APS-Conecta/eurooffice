@@ -1,5 +1,16 @@
 # Change Log
 
+## 11.0.9 (2026-12-19)
+
+### Fixed
+
+- fix(smartpicker): remove the Assistant AI entry from the editor picker, as the suite no longer ships Nextcloud's Assistant [#15](https://github.com/APS-Conecta/eurooffice/pull/15)
+- fix: normalize DocumentServerInternalUrl like its public sibling, so the healthcheck, converter and command-service requests build on a base ending in exactly one trailing slash [#21](https://github.com/APS-Conecta/eurooffice/pull/21)
+
+### Other
+
+- Agent rules and docs only: land the shared agent rules [#18](https://github.com/APS-Conecta/eurooffice/pull/18), render them at APS-Conecta/.github@1aad5d0 [#19](https://github.com/APS-Conecta/eurooffice/pull/19) and @f55540f [#20](https://github.com/APS-Conecta/eurooffice/pull/20), and state that the fork's version stays above its last release [#13](https://github.com/APS-Conecta/eurooffice/pull/13)
+
 ## 11.0.8 (2026-12-08)
 
 ### Other
