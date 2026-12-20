@@ -1,11 +1,5 @@
 # Change Log
 
-## 11.0.10 (2026-12-20)
-
-### Fixed
-
-- fix(editor): keep the suite's top bar above the in-tab editor, which now fills the rest of the window below it instead of covering the whole tab; public share pages and phones are unchanged [#24](https://github.com/APS-Conecta/eurooffice/pull/24)
-
 ## 11.0.9 (2026-12-19)
 
 ### Fixed
