@@ -15,6 +15,7 @@ Fork propio del conector de Euro-Office para Nextcloud: edición en línea de do
 - Respecto del original, la aplicación y su sección de las configuraciones de administración se llaman «Euro-Office» en lugar de «Nextcloud Office».
 - Respecto del original, se publica como versión firmada en las versiones de este repositorio, verificable con la clave pública de aplicaciones de la suite (`apps.pub`), y no en la tienda de aplicaciones de Nextcloud.
 - Respecto del original, la dirección interna del servidor de documentos (DocumentServer) se normaliza para terminar en exactamente una barra final, de modo que las direcciones con o sin ella funcionan igual.
+- Respecto del original, el editor abierto en la misma pestaña deja visible la barra superior de la suite y ocupa el resto de la ventana bajo ella, en lugar de cubrir la pestaña completa; las páginas de un enlace público siguen como en el original. Este cambio se retira cuando el original deje de ocultar la barra superior en ese modo.
 
 ## Estructura
 

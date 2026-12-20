@@ -38,21 +38,20 @@
 }
 
 /* eurooffice-inline */
-#body-user.eurooffice-inline #header,
 #body-public.eurooffice-inline #header {
     display: none;
 }
 
-/* Pin #content to the full viewport in inline mode */
+/* Pin #content below the header in inline mode; APS: the suite's top bar remains while editing */
 #body-user.eurooffice-inline #content,
 #body-user.eurooffice-inline #content-vue {
-    top: 0 !important;
+    top: var(--header-height, 50px) !important;
     left: 0 !important;
     right: 0 !important;
     bottom: 0 !important;
     margin: 0 !important;
     width: 100% !important;
-    height: 100% !important;
+    height: calc(100% - var(--header-height, 50px)) !important;
     border-radius: 0 !important;
 }
 
