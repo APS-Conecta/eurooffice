@@ -1,5 +1,11 @@
 # Change Log
 
+## 11.0.11 (2026-12-21)
+
+### Changed
+
+- chore(upstream): take in upstream's release 11.0.7 and its main up to Euro-Office/eurooffice-nextcloud@c36d8fa, without its Assistant paths; their changes are listed under 11.0.7 below and in upstream's history [#29](https://github.com/APS-Conecta/eurooffice/pull/29)
+
 ## 11.0.10 (2026-12-20)
 
 ### Fixed
