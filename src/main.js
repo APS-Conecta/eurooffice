@@ -592,7 +592,7 @@ import { loadState } from '@nextcloud/initial-state'
 					// defViewer formats open via OCA.Viewer (registered in viewer.js).
 					// This action is the direct-open fallback when the Viewer app is absent.
 					// Non-defViewer formats use this as their primary default action.
-					const isDefault = (config.def && !config.defViewer) || (config.defViewer && !OCA.Viewer)
+					const isDefault = config.def && (!config.defViewer || !OCA.Viewer)
 					if (!isDefault) return false
 
 					if (Permission.READ !== (files[0].permissions & Permission.READ)) { return false }
@@ -623,8 +623,8 @@ import { loadState } from '@nextcloud/initial-state'
 					// only controls the default click behaviour, not menu availability.
 					if (config.def && !config.defViewer) return false
 
-					// defViewer formats require write access — the action opens the full editor
-					const required = config.defViewer ? Permission.UPDATE : Permission.READ
+					// defViewer formats need content write access (W), the action opens the full editor
+					const required = config.defViewer ? Permission.WRITE : Permission.READ
 					if (required !== (files[0].permissions & required)) { return false }
 
 					return true
@@ -853,9 +853,9 @@ import { loadState } from '@nextcloud/initial-state'
 				},
 			})
 
-			if ((config.def || config.defViewer)
+			if (config.def
 				&& !_oc_appswebroots.richdocuments
-				&& !(_oc_appswebroots.files_pdfviewer && extension === 'pdf')
+				&& !(config.defViewer && OCA.Viewer)
 				&& !(_oc_appswebroots.text && extension === 'txt')) {
 				const editorUrl = generateUrl('apps/' + OCA.Eurooffice.AppName + '/s/' + encodeURIComponent(getSharingToken()))
 
