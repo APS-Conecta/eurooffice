@@ -28,6 +28,7 @@ namespace OCA\Eurooffice;
 use \DateInterval;
 use \DateTime;
 use Exception;
+use OCP\App\IAppManager;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\ICache;
 use OCP\ICacheFactory;
@@ -606,6 +607,11 @@ class AppConfig {
      * @param array $formats - formats with status
      */
     public function setDefaultFormats(array $formats): void {
+        if (array_key_exists("pdf", $formats)
+            && !array_key_exists("pdf", $this->getDefaultFormats())
+            && ($formats["pdf"] === true || $formats["pdf"] === "true") === $this->isPdfDefaultWithoutSetting()) {
+            unset($formats["pdf"]);
+        }
         $value = json_encode($formats);
         $this->appConfig->setValueString($this->appName, $this->_defFormats, $value);
     }
@@ -1248,6 +1254,10 @@ class AppConfig {
             }
         }
 
+        if (isset($result["pdf"]) && !array_key_exists("pdf", $defFormats)) {
+            $result["pdf"]["def"] = $this->isPdfDefaultWithoutSetting();
+        }
+
         $editFormats = $this->getEditableFormats();
         foreach ($editFormats as $format => $setting) {
             if (array_key_exists($format, $result)) {
@@ -1256,6 +1266,13 @@ class AppConfig {
         }
 
         return $result;
+    }
+
+    /**
+     * PDF opens in Euro-Office by default only when files_pdfviewer is not available
+     */
+    private function isPdfDefaultWithoutSetting(): bool {
+        return !\OCP\Server::get(IAppManager::class)->isEnabledForUser("files_pdfviewer");
     }
 
     /**
@@ -1422,7 +1439,7 @@ class AppConfig {
                 "createForm" => true,
             ],
             "pdf" => [
-                "def" => true,
+                "def" => false,
                 "defViewer" => true,
             ],
             "pptx" => [
