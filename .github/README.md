@@ -54,7 +54,7 @@ eurooffice/
 
 ### En la suite
 
-La suite APS Conecta Gestión no instala este fork: instala el conector oficial de Euro-Office desde la tienda de aplicaciones de Nextcloud; vea [gestion-aio](https://github.com/APS-Conecta/gestion-aio).
+La suite APS Conecta Gestión instala este fork desde la versión firmada que publica este repositorio, en lugar del conector de la tienda de aplicaciones de Nextcloud; vea [gestion-aio](https://github.com/APS-Conecta/gestion-aio).
 
 ### En un Nextcloud 34 existente
 
