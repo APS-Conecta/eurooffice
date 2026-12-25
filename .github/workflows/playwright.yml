@@ -40,8 +40,11 @@ jobs:
           npm run build
           composer install --no-dev --optimize-autoloader
 
+      # The browser alone: the runner image already has the libraries it needs. The step's own
+      # bound fails a stalled download fast, under its own name.
       - name: Install Playwright browsers
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install chromium
+        timeout-minutes: 5
 
       - name: Run Playwright tests
         run: npm run test:e2e
