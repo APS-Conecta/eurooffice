@@ -9,6 +9,7 @@
 /composer.json
 /composer.lock
 /npm-shrinkwrap.json
+/NOVEDADES.md
 /package.json
 /ruleset.xml
 /stylelint.config.js

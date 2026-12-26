@@ -35,7 +35,8 @@ eurooffice/
 ├── templates/      plantillas de las páginas
 ├── tests/          pruebas unitarias en PHPUnit
 ├── vendor-bin/     Mozart, que encapsula firebase/php-jwt en lib/Vendor/
-├── CHANGELOG.md    registro de cambios del original
+├── CHANGELOG.md    registro de cambios de este repositorio y del original
+├── NOVEDADES.md    novedades de cada versión, en español
 ├── README.md       README del original, sin cambios
 ├── RELEASING.md    publicación de versiones del original, que este fork no usa
 ├── composer.json   dependencias y scripts de PHP
@@ -94,7 +95,7 @@ Una versión es una etiqueta `v` más la versión de `appinfo/info.xml`; `.githu
    sed -i 's|<version>11.0.8</version>|<version>11.0.9</version>|' appinfo/info.xml
    ```
 
-2. Fusionar el pull request de la versión en `main`.
+2. Escribir en `NOVEDADES.md` la sección `## 11.0.9 - AAAA-MM-DD` con lo que nota una persona (sin ella, `release.yml` falla) y fusionar el pull request de la versión en `main`.
 3. Crear y publicar una etiqueta anotada desde `main`; solo un administrador de la organización puede crear una etiqueta `v*` (conjunto de reglas `v-tags-owner-only`):
 
    ```bash
