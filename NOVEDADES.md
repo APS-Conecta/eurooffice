@@ -7,7 +7,6 @@
 - Si alguien cambia un documento fuera del editor mientras lo editas, tus cambios se guardan en una copia y recibes una notificación con el nombre de la copia.
 - Al crear un documento desde una plantilla .docx con campos para completar, la suite te pide sus valores y los escribe en el documento.
 - Los PDF se abren en el visor de PDF de Nextcloud, salvo que la administración elija Euro-Office para ellos.
-- Si cambias la contraseña de un enlace público, quien entró con la anterior tiene que escribir la nueva para abrir el documento.
 - Los documentos que te comparten desde otro servidor Nextcloud se abren. Antes daban un error.
 - Al cerrar un documento, la pestaña del navegador recupera su título y su ícono.
 - La suite instala esta versión en lugar de la que está en la tienda de aplicaciones, también si ya tenía esa.
